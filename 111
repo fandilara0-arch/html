@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Roblox Garant Chat</title>
+    <style>
+        /* CSS стили */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f0f2f5;
+            color: #1c1e21;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        /* HEADER */
+        .header {
+            background-color: #55a9e3;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-size: 1.1em;
+            font-weight: bold;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            z-index: 10;
+        }
+
+        /* MAIN CONTENT - Чат */
+        .chat-container {
+            flex-grow: 1;
+            padding: 10px;
+            overflow-y: auto;
+            background-color: white;
+        }
+
+        .message {
+            display: flex;
+            margin-bottom: 10px;
+            max-width: 80%;
+        }
+
+        .user-message {
+            justify-content: flex-end;
+            margin-left: auto;
+        }
+
+        .guarant-message {
+            justify-content: flex-start;
+            margin-right: auto;
+        }
+
+        .message-bubble {
+            padding: 10px 15px;
+            border-radius: 20px;
+            line-height: 1.4;
+            box-shadow: 0 1px 1px rgba(0, 0, 0, 0.05);
+        }
+
+        .user-message .message-bubble {
+            background-color: #dcf8c6; /* Светло-зеленый */
+        }
+
+        .guarant-message .message-bubble {
+            background-color: #ffffff; /* Белый */
+            border: 1px solid #e0e0e0;
+        }
+
+        .info-panel {
+            background-color: #f0f8ff;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 5px solid #55a9e3;
+            font-size: 0.9em;
+        }
+        .info-panel b {
+            color: #55a9e3;
+        }
+
+        /* INPUT AREA */
+        .input-area {
+            display: flex;
+            padding: 10px;
+            background-color: #fff;
+            border-top: 1px solid #ddd;
+        }
+
+        .input-area input {
+            flex-grow: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            margin-right: 10px;
+            font-size: 1em;
+            outline: none;
+        }
+
+        .input-area button {
+            background-color: #55a9e3;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            font-size: 1.5em;
+            line-height: 40px;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.2s;
+        }
+
+        .input-area button:hover {
+            background-color: #4a95cb;
+        }
+
+        /* FOOTER BUTTONS */
+        .footer-buttons {
+            display: flex;
+            justify-content: space-around;
+            padding: 10px;
+            background-color: #f0f2f5;
+            border-top: 1px solid #ddd;
+        }
+
+        .footer-buttons button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 45%;
+        }
+
+        .btn-confirm {
+            background-color: #4CAF50; /* Зеленый */
+            color: white;
+        }
+
+        .btn-cancel {
+            background-color: #f44336; /* Красный */
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        Roblox Garant Chat #9876
+    </div>
+
+    <div class="chat-container" id="chatContainer">
+        
+        <div class="message guarant-message">
+            <div class="message-bubble">
+                Здравствуйте! Я ваш назначенный гарант. Какая у вас сделка?
+            </div>
+        </div>
+
+        <div class="message user-message">
+            <div class="message-bubble">
+                Мне нужно перенести аккаунт за 500 Robux в игру "Adopt Me".
+            </div>
+        </div>
+
+        <div class="info-panel">
+            <b>Детали заказа:</b><br>
+            Игра: Adopt Me<br>
+            Сумма: 500 R$<br>
+            Статус: Активирован.
+        </div>
+        
+    </div>
+
+    <div class="input-area">
+        <input type="text" id="messageInput" placeholder="Введите сообщение...">
+        <button id="sendButton">➤</button>
+    </div>
+
+    <div class="footer-buttons">
+        <button class="btn-confirm" onclick="handleAction('confirm')">✅ Подтвердить сделку</button>
+        <button class="btn-cancel" onclick="handleAction('cancel')">❌ Сообщить о проблеме</button>
+    </div>
+
+    <script>
+        const chatContainer = document.getElementById('chatContainer');
+        const messageInput = document.getElementById('messageInput');
+        const sendButton = document.getElementById('sendButton');
+
+        // Функция для добавления нового сообщения в чат
+        function addMessage(text, type) {
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('message', type === 'user' ? 'user-message' : 'guarant-message');
+            messageDiv.innerHTML = `<div class="message-bubble">${text}</div>`;
+            chatContainer.appendChild(messageDiv);
+            
+            // Прокрутка вниз
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        // Обработчик отправки сообщения
+        function sendMessage() {
+            const text = messageInput.value.trim();
+            if (text) {
+                // Добавляем сообщение пользователя
+                addMessage(text, 'user');
+                messageInput.value = '';
+                
+                // Имитация ответа гаранта через 1 секунду
+                setTimeout(() => {
+                    addMessage('Ваше сообщение получено. Ожидайте дальнейших инструкций.', 'guarant');
+                }, 1000);
+            }
+        }
+
+        // Навешивание обработчиков
+        sendButton.addEventListener('click', sendMessage);
+        messageInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+        
+        // Обработчик кнопок в футере
+        function handleAction(action) {
+            const actionText = action === 'confirm' 
+                ? 'Вы подтвердили завершение сделки. Бот отправит гаранту уведомление.' 
+                : 'Вы сообщили о проблеме. Ожидайте ответа службы поддержки.';
+                
+            alert(actionText);
+            // В реальном TWA здесь был бы вызов Telegram API для отправки данных боту
+        }
+    </script>
+
+</body>
+</html>
